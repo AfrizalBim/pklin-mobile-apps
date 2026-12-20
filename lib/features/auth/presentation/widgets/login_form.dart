@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../dashboard/presentation/pages/dashboard_page.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -31,16 +32,16 @@ class _LoginFormState extends State<LoginForm> {
 
     setState(() => _isLoading = true);
 
-    // TODO: ganti dengan pemanggilan API / repository login
-    await Future.delayed(const Duration(seconds: 1));
+    // TODO: ganti dengan autentikasi API / repository.
+    // Untuk sekarang langsung lanjut ke dashboard.
+    await Future.delayed(const Duration(milliseconds: 600));
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Berhasil Login ${_usernameController.text}')),
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const DashboardPage()),
     );
-    // TODO: navigasi ke dashboard
   }
 
   @override

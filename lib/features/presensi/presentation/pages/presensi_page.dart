@@ -4,16 +4,20 @@ import '../../../../core/widgets/pkl_app_bar.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../shared/enums/status_presensi.dart';
 import '../../../dashboard/data/dummy/dummy_dashboard_data.dart';
+import '../../data/models/lokasi_presensi_model.dart';
 import '../widgets/presensi_location_card.dart';
 import '../widgets/presensi_photo_card.dart';
 import '../widgets/presensi_student_card.dart';
 import '../widgets/status_selector.dart';
 
+
 class PresensiPage extends StatefulWidget {
-  const PresensiPage({super.key, this.fotoPath});
+  const PresensiPage({super.key, this.fotoPath, this.lokasi});
 
   /// Diisi nanti dari hasil kamera. Null = placeholder kosong.
   final String? fotoPath;
+
+  final LokasiPresensi? lokasi;
 
   @override
   State<PresensiPage> createState() => _PresensiPageState();
@@ -34,7 +38,8 @@ class _PresensiPageState extends State<PresensiPage> {
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
 
-    // TODO: kirim foto, lokasi, status, dan catatan ke API
+    // TODO: kirim foto, lokasi (widget.lokasi: lat, lng, akurasi, waktu),
+    // status, dan catatan ke API
     await Future.delayed(const Duration(milliseconds: 800));
 
     if (!mounted) return;
@@ -59,7 +64,7 @@ class _PresensiPageState extends State<PresensiPage> {
             const SizedBox(height: 16),
             const PresensiStudentCard(student: dummyStudent),
             const SizedBox(height: 16),
-            const PresensiLocationCard(),
+            PresensiLocationCard(coordinateLabel: widget.lokasi?.koordinatLabel),
             const SizedBox(height: 20),
             const _SectionLabel('Status Kehadiran'),
             const SizedBox(height: 8),

@@ -129,7 +129,7 @@ class _Avatar extends StatelessWidget {
             child: Image.asset(
               AppAssets.fotoSiswa,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: const Color(0xFFDDE5F5),
                 child: const Icon(
                   Icons.person_rounded,

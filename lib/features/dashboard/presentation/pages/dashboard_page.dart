@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_end_drawer.dart';
 import '../../../../core/widgets/pkl_app_bar.dart';
-import '../../../presensi/presentation/pages/presensi_page.dart';
+import '../../../presensi/presentation/pages/presensi_kamera_page.dart';
 import '../../../riwayat/presentation/pages/riwayat_page.dart';
 import '../../data/dummy/dummy_dashboard_data.dart';
 import '../../data/models/kegiatan_model.dart';
@@ -82,7 +82,7 @@ class _DashboardPageState extends State<DashboardPage> {
           MaterialPageRoute(builder: (_) => const RiwayatPage()),
         ),
         onCamera: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const PresensiPage()),
+          MaterialPageRoute(builder: (_) => const PresensiKameraPage()),
         ),
         onBantuan: () => _showInfo('Halaman bantuan menyusul'),
       ),

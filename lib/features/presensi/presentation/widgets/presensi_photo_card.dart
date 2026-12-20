@@ -25,7 +25,14 @@ class PresensiPhotoCard extends StatelessWidget {
         ],
       ),
       child: fotoPath != null
-          ? Image.file(File(fotoPath!), fit: BoxFit.cover)
+          ? Image.file(File(fotoPath!), 
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const Center(
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  size: 44,
+                  color: Color(0xFF9CA3AF),
+                ),),)
           : const Center(
               child: Icon(
                 Icons.photo_camera_outlined,

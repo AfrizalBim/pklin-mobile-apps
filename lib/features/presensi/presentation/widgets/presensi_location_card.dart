@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class PresensiLocationCard extends StatelessWidget {
   const PresensiLocationCard({super.key, this.coordinateLabel});
 
-  /// Teks koordinat, mis. "-6.1754°, 106.8272°". Null = teks contoh.
+  /// Teks koordinat hasil GPS, mis. "-6.17540°, 106.82720°".
+  /// Null = lokasi belum tersedia.
   final String? coordinateLabel;
 
   @override
@@ -26,14 +27,14 @@ class PresensiLocationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Row(
               children: [
-                Icon(Icons.location_on_outlined,
+                const Icon(Icons.location_on_outlined,
                     size: 20, color: AppColors.cameraButton),
-                SizedBox(width: 8),
-                Text(
+                const SizedBox(width: 8),
+                const Text(
                   'Lokasi',
                   style: TextStyle(
                     fontSize: 13,
@@ -41,10 +42,36 @@ class PresensiLocationCard extends StatelessWidget {
                     color: AppColors.textDark,
                   ),
                 ),
+                const Spacer(),
+                // Penanda bahwa lokasi diambil otomatis dan tidak bisa diubah.
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.chip,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.lock_outline_rounded,
+                          size: 12, color: AppColors.icon),
+                      SizedBox(width: 4),
+                      Text(
+                        'Otomatis',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.icon,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          // Peta (placeholder kosong, nanti diganti flutter_map / Google Maps)
+          // Peta (placeholder, nanti diganti flutter_map / Google Maps)
           SizedBox(
             height: 160,
             width: double.infinity,
@@ -73,7 +100,7 @@ class PresensiLocationCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      coordinateLabel ?? 'Contoh: -6.1754°, 106.8272°',
+                      coordinateLabel ?? 'Lokasi tidak tersedia',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textDark,

@@ -48,7 +48,7 @@ class _Logo extends StatelessWidget {
       height: 130,
       fit: BoxFit.contain,
       // fallback kalau logo.png belum ada
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (_, _, _) => Container(
         width: 110,
         height: 110,
         decoration: BoxDecoration(

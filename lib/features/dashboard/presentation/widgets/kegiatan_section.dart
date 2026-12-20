@@ -7,10 +7,14 @@ class KegiatanSection extends StatelessWidget {
     super.key,
     required this.items,
     required this.onCatat,
+    required this.onItemTap,
   });
 
   final List<KegiatanModel> items;
   final VoidCallback onCatat;
+
+  /// Dipanggil dengan index item yang diketuk.
+  final ValueChanged<int> onItemTap;
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +54,7 @@ class KegiatanSection extends StatelessWidget {
         const SizedBox(height: 14),
         Container(
           width: double.infinity,
-          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -62,34 +64,50 @@ class KegiatanSection extends StatelessWidget {
               ),
             ],
           ),
-          child: Column(
-            children: [
-              const _TableRow(
-                nama: 'NAMA KEGIATAN',
-                tanggal: 'TANGGAL',
-                jam: 'JAM',
-                isHeader: true,
-              ),
-              if (items.isEmpty)
-                const SizedBox(
-                  height: 120,
-                  child: Center(
-                    child: Text(
-                      'Belum ada kegiatan',
-                      style: TextStyle(color: AppColors.textGrey),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                const _TableRow(
+                  nama: 'NAMA KEGIATAN',
+                  tanggal: 'TANGGAL',
+                  jam: 'JAM',
+                  isHeader: true,
+                ),
+                if (items.isEmpty)
+                  const SizedBox(
+                    height: 120,
+                    child: Center(
+                      child: Text(
+                        'Belum ada kegiatan',
+                        style: TextStyle(color: AppColors.textGrey),
+                      ),
                     ),
-                  ),
-                )
-              else
-                for (final item in items)
-                  _TableRow(
-                    nama: item.nama,
-                    tanggal: item.tanggal,
-                    jam: item.jam,
-                  ),
-            ],
+                  )
+                else
+                  for (var i = 0; i < items.length; i++)
+                    _TableRow(
+                      nama: items[i].nama,
+                      tanggal: items[i].tanggal,
+                      jam: items[i].jam,
+                      onTap: () => onItemTap(i),
+                    ),
+              ],
+            ),
           ),
         ),
+        if (items.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const Padding(
+            padding: EdgeInsets.only(left: 4),
+            child: Text(
+              'Ketuk kegiatan untuk melihat detail',
+              style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -101,12 +119,14 @@ class _TableRow extends StatelessWidget {
     required this.tanggal,
     required this.jam,
     this.isHeader = false,
+    this.onTap,
   });
 
   final String nama;
   final String tanggal;
   final String jam;
   final bool isHeader;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,23 +139,41 @@ class _TableRow extends StatelessWidget {
           )
         : const TextStyle(fontSize: 13, color: AppColors.textDark);
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: isHeader ? 14 : 12),
-      decoration: BoxDecoration(
-        color: isHeader ? AppColors.tableHeader : Colors.transparent,
-        border: isHeader
-            ? null
-            : const Border(bottom: BorderSide(color: AppColors.field)),
-      ),
-      child: Row(
-        children: [
-          Expanded(flex: 5, child: Text(nama, style: style)),
-          Expanded(flex: 4, child: Text(tanggal, style: style)),
-          Expanded(
-            flex: 2,
-            child: Text(jam, style: style, textAlign: TextAlign.end),
+    final row = Row(
+      children: [
+        Expanded(
+          flex: 5,
+          child: Text(
+            nama,
+            style: style,
+            maxLines: isHeader ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
+        ),
+        Expanded(flex: 4, child: Text(tanggal, style: style)),
+        Expanded(
+          flex: 2,
+          child: Text(jam, style: style, textAlign: TextAlign.end),
+        ),
+      ],
+    );
+
+    if (isHeader) {
+      return Container(
+        color: AppColors.tableHeader,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: row,
+      );
+    }
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.field)),
+        ),
+        child: row,
       ),
     );
   }

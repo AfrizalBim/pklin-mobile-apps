@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/enums/status_presensi.dart';
 import '../../data/models/presensi_model.dart';
+import '../../../../core/utils/date_helper.dart';
 
 class RiwayatItem extends StatelessWidget {
   const RiwayatItem({super.key, required this.data});
@@ -56,7 +57,7 @@ class RiwayatItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  data.tanggal,
+                  DateHelper.tanggalPanjang(data.tanggal),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

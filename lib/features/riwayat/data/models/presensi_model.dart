@@ -8,7 +8,8 @@ class PresensiModel {
     this.fotoPath,
   });
 
-  final String tanggal;
+  /// Tanggal presensi (dipakai untuk filter per bulan)
+  final DateTime tanggal;
   final String jam;
   final StatusPresensi status;
 

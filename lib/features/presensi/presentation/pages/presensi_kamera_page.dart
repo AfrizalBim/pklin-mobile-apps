@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/pkl_app_bar.dart';
 import '../../data/models/lokasi_presensi_model.dart';
 import '../../data/services/lokasi_service.dart';
+import '../../data/services/surat_izin_service.dart';
 import '../widgets/konfirmasi_foto_dialog.dart';
 import '../widgets/lokasi_gagal_dialog.dart';
 import 'presensi_page.dart';
@@ -19,12 +20,14 @@ class PresensiKameraPage extends StatefulWidget {
 class _PresensiKameraPageState extends State<PresensiKameraPage>
     with WidgetsBindingObserver {
   static const _lokasiService = LokasiService();
+  static const _suratService = SuratIzinService();
 
   CameraController? _controller;
   bool _loading = true;
   bool _sibuk = false; // inisialisasi kamera sedang berjalan
   bool _mengambil = false;
   bool _mencariLokasi = false;
+  bool _memilihSurat = false;
   String? _pesanError;
 
   @override
@@ -138,7 +141,10 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
 
   Future<void> _ambilFoto() async {
     final controller = _controller;
-    if (controller == null || !controller.value.isInitialized || _mengambil) {
+    if (controller == null ||
+        !controller.value.isInitialized ||
+        _mengambil ||
+        _memilihSurat) {
       return;
     }
     setState(() => _mengambil = true);
@@ -159,7 +165,8 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
           // pushReplacement: setelah presensi terkirim, kembali ke dashboard.
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (_) => PresensiPage(fotoPath: foto.path, lokasi: lokasi),
+              builder: (_) =>
+                  PresensiPage.hadir(fotoPath: foto.path, lokasi: lokasi),
             ),
           );
           return;
@@ -173,20 +180,44 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
       } catch (_) {}
     } on CameraException {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Gagal mengambil foto, coba lagi')),
-        );
+      _tampilkanSnackBar('Gagal mengambil foto, coba lagi');
     } finally {
       if (mounted) setState(() => _mengambil = false);
     }
+  }
+
+  /// Presensi izin/sakit: pilih surat, lalu langsung ke halaman presensi
+  /// tanpa foto dan tanpa lokasi.
+  Future<void> _lampirkanSurat() async {
+    if (_memilihSurat || _mengambil || _mencariLokasi) return;
+    setState(() => _memilihSurat = true);
+
+    try {
+      final surat = await _suratService.pilih();
+      if (!mounted || surat == null) return; // null = dibatalkan
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => PresensiPage.izin(surat: surat)),
+      );
+    } on SuratIzinException catch (e) {
+      if (!mounted) return;
+      _tampilkanSnackBar(e.pesan);
+    } finally {
+      if (mounted) setState(() => _memilihSurat = false);
+    }
+  }
+
+  void _tampilkanSnackBar(String pesan) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(pesan)));
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
     final siap = controller != null && controller.value.isInitialized;
+    final sibuk = _mengambil || _mencariLokasi || _memilihSurat;
 
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,
@@ -194,7 +225,7 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
       body: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
             children: [
               const Text(
@@ -223,10 +254,16 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               _ShutterButton(
                 mengambil: _mengambil,
-                onTap: siap && !_mengambil ? _ambilFoto : null,
+                onTap: siap && !sibuk ? _ambilFoto : null,
+              ),
+              const SizedBox(height: 16),
+              // Tetap aktif walau kamera bermasalah (izin ditolak, dsb.).
+              _SuratIzinButton(
+                loading: _memilihSurat,
+                onTap: sibuk ? null : _lampirkanSurat,
               ),
             ],
           ),
@@ -380,6 +417,46 @@ class _ShutterButton extends StatelessWidget {
                     color: Colors.white,
                     size: 28,
                   ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SuratIzinButton extends StatelessWidget {
+  const _SuratIzinButton({required this.loading, required this.onTap});
+
+  final bool loading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: OutlinedButton.icon(
+        onPressed: onTap,
+        icon: loading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: AppColors.primary,
+                ),
+              )
+            : const Icon(Icons.attach_file_rounded, size: 20),
+        label: const Text(
+          'Lampirkan Surat Izin',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: AppColors.primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
           ),
         ),
       ),

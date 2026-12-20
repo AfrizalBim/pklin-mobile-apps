@@ -5,27 +5,44 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../shared/enums/status_presensi.dart';
 import '../../../dashboard/data/dummy/dummy_dashboard_data.dart';
 import '../../data/models/lokasi_presensi_model.dart';
+import '../../data/models/surat_izin_model.dart';
 import '../widgets/presensi_location_card.dart';
 import '../widgets/presensi_photo_card.dart';
 import '../widgets/presensi_student_card.dart';
+import '../widgets/presensi_surat_card.dart';
 import '../widgets/status_selector.dart';
 
-
 class PresensiPage extends StatefulWidget {
-  const PresensiPage({super.key, this.fotoPath, this.lokasi});
+  /// Presensi hadir: foto selfie dari kamera + lokasi GPS otomatis.
+  /// Status otomatis "Hadir", tidak ada pilihan status.
+  const PresensiPage.hadir({super.key, this.fotoPath, this.lokasi})
+      : surat = null;
 
-  /// Diisi nanti dari hasil kamera. Null = placeholder kosong.
+  /// Presensi izin/sakit: surat izin menggantikan foto, lokasi nonaktif,
+  /// dan pengguna memilih status Izin atau Sakit.
+  const PresensiPage.izin({super.key, required SuratIzin this.surat})
+      : fotoPath = null,
+        lokasi = null;
+
+  /// Foto hasil kamera. Null = placeholder kosong.
   final String? fotoPath;
 
+  /// Lokasi hasil GPS. Tidak ada kontrol untuk mengubahnya.
   final LokasiPresensi? lokasi;
+
+  /// Surat izin terlampir. Non-null = mode izin/sakit.
+  final SuratIzin? surat;
 
   @override
   State<PresensiPage> createState() => _PresensiPageState();
 }
 
 class _PresensiPageState extends State<PresensiPage> {
+  static const _opsiIzin = [StatusPresensi.izin, StatusPresensi.sakit];
+
   final _noteController = TextEditingController();
-  StatusPresensi _status = StatusPresensi.hadir;
+  late StatusPresensi _status =
+      widget.surat != null ? StatusPresensi.izin : StatusPresensi.hadir;
   bool _isLoading = false;
 
   @override
@@ -38,8 +55,8 @@ class _PresensiPageState extends State<PresensiPage> {
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
 
-    // TODO: kirim foto, lokasi (widget.lokasi: lat, lng, akurasi, waktu),
-    // status, dan catatan ke API
+    // TODO: kirim ke API: foto atau surat izin, lokasi (hanya mode hadir:
+    // widget.lokasi), status, dan catatan.
     await Future.delayed(const Duration(milliseconds: 800));
 
     if (!mounted) return;
@@ -52,6 +69,8 @@ class _PresensiPageState extends State<PresensiPage> {
 
   @override
   Widget build(BuildContext context) {
+    final surat = widget.surat;
+
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,
       appBar: const PklAppBar(showBack: true, showMenu: false),
@@ -60,18 +79,24 @@ class _PresensiPageState extends State<PresensiPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PresensiPhotoCard(fotoPath: widget.fotoPath),
+            if (surat != null)
+              PresensiSuratCard(surat: surat)
+            else
+              PresensiPhotoCard(fotoPath: widget.fotoPath),
             const SizedBox(height: 16),
             const PresensiStudentCard(student: dummyStudent),
             const SizedBox(height: 16),
-            PresensiLocationCard(coordinateLabel: widget.lokasi?.koordinatLabel),
-            const SizedBox(height: 20),
-            const _SectionLabel('Status Kehadiran'),
-            const SizedBox(height: 8),
-            StatusSelector(
-              value: _status,
-              onChanged: (s) => setState(() => _status = s),
-            ),
+            PresensiLocationCard(lokasi: widget.lokasi, aktif: surat == null),
+            if (surat != null) ...[
+              const SizedBox(height: 20),
+              const _SectionLabel('Status Kehadiran'),
+              const SizedBox(height: 8),
+              StatusSelector(
+                options: _opsiIzin,
+                value: _status,
+                onChanged: (s) => setState(() => _status = s),
+              ),
+            ],
             const SizedBox(height: 20),
             const _SectionLabel('Catatan (Opsional)'),
             const SizedBox(height: 8),

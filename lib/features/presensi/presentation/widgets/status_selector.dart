@@ -7,10 +7,12 @@ class StatusSelector extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.options = StatusPresensi.values,
   });
 
   final StatusPresensi value;
   final ValueChanged<StatusPresensi> onChanged;
+  final List<StatusPresensi> options;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class StatusSelector extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final status in StatusPresensi.values)
+          for (final status in options)
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,

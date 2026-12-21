@@ -1,8 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/pkl_app_bar.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../shared/enums/status_presensi.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../data/services/presensi_service.dart';
 import '../../../dashboard/data/dummy/dummy_dashboard_data.dart';
 import '../../data/models/lokasi_presensi_model.dart';
 import '../../data/models/surat_izin_model.dart';
@@ -11,6 +18,8 @@ import '../widgets/presensi_photo_card.dart';
 import '../widgets/presensi_student_card.dart';
 import '../widgets/presensi_surat_card.dart';
 import '../widgets/status_selector.dart';
+import '../../../auth/data/services/auth_session.dart';
+import '../../../dashboard/data/models/student_model.dart';
 
 class PresensiPage extends StatefulWidget {
   /// Presensi hadir: foto selfie dari kamera + lokasi GPS otomatis.
@@ -41,35 +50,86 @@ class _PresensiPageState extends State<PresensiPage> {
   static const _opsiIzin = [StatusPresensi.izin, StatusPresensi.sakit];
 
   final _noteController = TextEditingController();
+  final _service = PresensiService();
   late StatusPresensi _status =
       widget.surat != null ? StatusPresensi.izin : StatusPresensi.hadir;
   bool _isLoading = false;
 
-  @override
+    @override
   void dispose() {
     _noteController.dispose();
+    unawaited(_hapusBerkasSementara());
     super.dispose();
   }
 
+  /// Foto kamera dan salinan surat hanya sementara; arsip ada di server.
+  Future<void> _hapusBerkasSementara() async {
+    try {
+      final fotoPath = widget.fotoPath;
+      if (fotoPath != null) await File(fotoPath).delete();
+      if (widget.surat != null) await FilePicker.clearTemporaryFiles();
+    } catch (_) {
+      // Sudah terhapus atau tidak bisa dihapus: abaikan.
+    }
+  }
+
   Future<void> _onKirim() async {
+    if (_isLoading) return;
     FocusScope.of(context).unfocus();
+
+    final fotoPath = widget.fotoPath;
+    final lokasi = widget.lokasi;
+    final surat = widget.surat;
+    final catatan = _noteController.text.trim();
+
+    if (surat == null && (fotoPath == null || lokasi == null)) {
+      _showError('Foto atau lokasi belum lengkap. Ulangi dari kamera.');
+      return;
+    }
+
     setState(() => _isLoading = true);
 
-    // TODO: kirim ke API: foto atau surat izin, lokasi (hanya mode hadir:
-    // widget.lokasi), status, dan catatan.
-    await Future.delayed(const Duration(milliseconds: 800));
+    try {
+      final pesan = surat != null
+          ? await _service.kirimIzin(
+              surat: surat,
+              status: _status,
+              catatan: catatan,
+            )
+          : await _service.kirimHadir(
+              fotoPath: fotoPath!,
+              lokasi: lokasi!,
+              catatan: catatan,
+            );
 
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text('Presensi ${_status.label} terkirim')),
-    );
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(pesan)));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e.message);
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final surat = widget.surat;
+    final user = AuthSession.instance.user;
+    final student = user == null ? dummyStudent : StudentModel.fromAuthUser(user);
 
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,
@@ -84,7 +144,7 @@ class _PresensiPageState extends State<PresensiPage> {
             else
               PresensiPhotoCard(fotoPath: widget.fotoPath),
             const SizedBox(height: 16),
-            const PresensiStudentCard(student: dummyStudent),
+            PresensiStudentCard(student: student),
             const SizedBox(height: 16),
             PresensiLocationCard(lokasi: widget.lokasi, aktif: surat == null),
             if (surat != null) ...[

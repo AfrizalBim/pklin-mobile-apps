@@ -11,6 +11,8 @@ import '../widgets/kegiatan_detail_dialog.dart';
 import '../widgets/kegiatan_form_dialog.dart';
 import '../widgets/kegiatan_section.dart';
 import '../widgets/profile_card.dart';
+import '../../../auth/data/services/auth_session.dart';
+import '../../data/models/student_model.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -59,6 +61,8 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final user = AuthSession.instance.user;
+    final student = user == null ? dummyStudent : StudentModel.fromAuthUser(user);
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,
       appBar: const PklAppBar(),
@@ -67,7 +71,7 @@ class _DashboardPageState extends State<DashboardPage> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         child: Column(
           children: [
-            const ProfileCard(student: dummyStudent),
+            ProfileCard(student: student),
             const SizedBox(height: 28),
             KegiatanSection(
               items: _kegiatan,

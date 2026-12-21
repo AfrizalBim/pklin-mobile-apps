@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../data/models/student_model.dart';
 
@@ -12,6 +11,7 @@ class ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final jurusan = student.jurusan;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
@@ -28,7 +28,7 @@ class ProfileCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const _Avatar(),
+           _Avatar(fotoUrl: student.fotoUrl),
           const SizedBox(height: 14),
           Text(
             student.name,
@@ -74,11 +74,13 @@ class ProfileCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            student.jurusan,
-            style: const TextStyle(fontSize: 14, color: AppColors.textGrey),
-          ),
+          if (jurusan != null && jurusan.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              jurusan,
+              style: const TextStyle(fontSize: 14, color: AppColors.textGrey),
+            ),
+          ],
           const SizedBox(height: 20),
           const Divider(height: 1, color: AppColors.divider),
           const SizedBox(height: 16),
@@ -100,7 +102,28 @@ class ProfileCard extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar();
+  const _Avatar({this.fotoUrl});
+
+  final String? fotoUrl;
+
+  Widget _placeholder() => Container(
+        color: const Color(0xFFDDE5F5),
+        child: const Icon(
+          Icons.person_rounded,
+          size: 56,
+          color: Color(0xFF94A3B8),
+        ),
+      );
+
+  Widget _foto() {
+    final url = fotoUrl;
+    if (url == null || url.isEmpty) return _placeholder();
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => _placeholder(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,20 +147,7 @@ class _Avatar extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
-            // Foto asli: assets/images/foto_siswa.png
-            // Kalau belum ada, tampil foto dummy.
-            child: Image.asset(
-              AppAssets.fotoSiswa,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                color: const Color(0xFFDDE5F5),
-                child: const Icon(
-                  Icons.person_rounded,
-                  size: 56,
-                  color: Color(0xFF94A3B8),
-                ),
-              ),
-            ),
+            child: _foto(),
           ),
         ),
         Positioned(

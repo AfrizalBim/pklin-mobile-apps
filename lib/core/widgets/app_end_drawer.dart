@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import '../../features/auth/data/services/auth_service.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 
 class AppEndDrawer extends StatelessWidget {
   const AppEndDrawer({super.key});
 
-  void _logout(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
+  Future<void> _logout(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    await AuthService().logout();
+    navigator.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
     );

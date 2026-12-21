@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
-import 'features/auth/presentation/pages/login_page.dart';
+import 'features/auth/presentation/pages/auth_gate_page.dart';
 
 class PklinApp extends StatelessWidget {
   const PklinApp({super.key});
@@ -11,7 +11,7 @@ class PklinApp extends StatelessWidget {
       title: 'PKLin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const LoginPage(),
+      home: const AuthGatePage(),
     );
   }
 }

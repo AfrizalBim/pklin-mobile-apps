@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../data/models/student_model.dart';
 
@@ -12,6 +13,9 @@ class ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final jurusan = student.jurusan;
+    final jamKerja = student.jamKerja;
+    final toleransi = jamKerja?.toleransiMenit;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
@@ -28,10 +32,11 @@ class ProfileCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-           _Avatar(fotoUrl: student.fotoUrl),
+          _Avatar(fotoUrl: student.fotoUrl),
           const SizedBox(height: 14),
           Text(
             student.name,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -43,8 +48,10 @@ class ProfileCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.chip,
                   borderRadius: BorderRadius.circular(20),
@@ -91,7 +98,40 @@ class ProfileCard extends StatelessWidget {
                 const _VerticalLine(),
                 _Stat(value: _two(student.izin), label: 'IZIN'),
                 const _VerticalLine(),
+                _Stat(
+                  value: _two(student.terlambat),
+                  label: 'TERLAMBAT',
+                  flex: 3,
+                ),
+                const _VerticalLine(),
+                _Stat(value: _two(student.alpha), label: 'ALPHA'),
+                const _VerticalLine(),
                 _Stat(value: _two(student.libur), label: 'LIBUR'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                _InfoItem(
+                  label: 'Waktu Masuk',
+                  value: jamKerja?.waktuMasuk ?? '-',
+                ),
+                _InfoItem(
+                  label: 'Toleransi Terlambat',
+                  value: toleransi == null ? '-' : '$toleransi mnt',
+                ),
+                _InfoItem(
+                  label: 'Waktu Pulang',
+                  value: jamKerja?.waktuPulang ?? '-',
+                ),
               ],
             ),
           ),
@@ -107,13 +147,9 @@ class _Avatar extends StatelessWidget {
   final String? fotoUrl;
 
   Widget _placeholder() => Container(
-        color: const Color(0xFFDDE5F5),
-        child: const Icon(
-          Icons.person_rounded,
-          size: 56,
-          color: Color(0xFF94A3B8),
-        ),
-      );
+    color: const Color(0xFFDDE5F5),
+    child: const Icon(Icons.person_rounded, size: 56, color: Color(0xFF94A3B8)),
+  );
 
   Widget _foto() {
     final url = fotoUrl;
@@ -169,14 +205,18 @@ class _Avatar extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+  const _Stat({required this.value, required this.label, this.flex = 2});
 
   final String value;
   final String label;
 
+  /// Lebar relatif kolom; "TERLAMBAT" butuh ruang lebih.
+  final int flex;
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
+      flex: flex,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -189,13 +229,16 @@ class _Stat extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color: AppColors.textGrey,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: AppColors.textGrey,
+              ),
             ),
           ),
         ],
@@ -210,5 +253,31 @@ class _VerticalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: 1, color: AppColors.divider);
+  }
+}
+
+class _InfoItem extends StatelessWidget {
+  const _InfoItem({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.access_time_rounded,
+          size: 12,
+          color: AppColors.textGrey,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          '$label: $value',
+          style: const TextStyle(fontSize: 10.5, color: AppColors.textGrey),
+        ),
+      ],
+    );
   }
 }

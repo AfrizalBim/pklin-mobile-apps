@@ -1,5 +1,6 @@
 import '../models/kegiatan_model.dart';
 import '../models/student_model.dart';
+import '../models/jam_kerja_model.dart';
 
 const dummyStudent = StudentModel(
   name: 'Nama Siswa',
@@ -8,7 +9,14 @@ const dummyStudent = StudentModel(
   jurusan: 'Teknik Komputer Jaringan',
   hadir: 20,
   izin: 1,
+  terlambat: 0,
+  alpha: 0,
   libur: 0,
+  jamKerja: JamKerjaModel(
+    waktuMasuk: '07:30',
+    toleransiMenit: 15,
+    waktuPulang: '16:00',
+  ),
 );
 
 const dummyKegiatan = <KegiatanModel>[

@@ -1,64 +1,65 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_assets.dart';
+
 import '../../../../core/constants/app_colors.dart';
-import '../widgets/login_form.dart';
+import '../widgets/login_card.dart';
+import '../widgets/login_footer.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // TODO: sambungkan ke alur reset kata sandi saat backend menyediakannya.
+  // Sementara, arahkan siswa ke admin.
+  void _onForgotPassword(BuildContext context) => _showMessage(
+    context,
+    'Hubungi admin sekolah untuk mengatur ulang kata sandi.',
+  );
+
+  // TODO: buka kontak admin (WhatsApp/telepon) dengan url_launcher;
+  // nomor sebaiknya diambil dari backend atau konfigurasi.
+  void _onContactAdmin(BuildContext context) =>
+      _showMessage(context, 'Kontak admin sekolah belum tersedia');
+
+  // TODO: sambungkan ke halaman in-app atau URL saat kontennya tersedia.
+  void _onFooterTap(BuildContext context, String label) =>
+      _showMessage(context, '$label belum tersedia');
+
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
-      backgroundColor: AppColors.background, // layar penuh, tanpa card
+      backgroundColor: AppColors.dashboardBg, // agar card putih terlihat jelas
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ConstrainedBox(
-              // batasi lebar agar tetap rapi di tablet / web
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: height * 0.04),
-                  const _Logo(),
-                  SizedBox(height: height * 0.06),
-                  const LoginForm(),
-                  SizedBox(height: height * 0.04),
-                ],
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 24,
+                  ),
+                  child: ConstrainedBox(
+                    // batasi lebar agar tetap rapi di tablet / web
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: LoginCard(
+                      onForgotPassword: () => _onForgotPassword(context),
+                      onContactAdmin: () => _onContactAdmin(context),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      AppAssets.logo,
-      width: 130,
-      height: 130,
-      fit: BoxFit.contain,
-      // fallback kalau logo.png belum ada
-      errorBuilder: (_, _, _) => Container(
-        width: 110,
-        height: 110,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.fact_check_rounded,
-          size: 56,
-          color: AppColors.primary,
+            // Disembunyikan saat keyboard terbuka agar form tetap lega.
+            if (!keyboardOpen)
+              LoginFooter(onLinkTap: (label) => _onFooterTap(context, label)),
+          ],
         ),
       ),
     );

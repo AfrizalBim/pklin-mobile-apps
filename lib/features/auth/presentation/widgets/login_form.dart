@@ -8,7 +8,9 @@ import '../../../dashboard/presentation/pages/dashboard_page.dart';
 import '../../data/services/auth_service.dart';
 
 class LoginForm extends StatefulWidget {
-  const LoginForm({super.key});
+  const LoginForm({super.key, this.onForgotPassword});
+
+  final VoidCallback? onForgotPassword;
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -111,6 +113,22 @@ class _LoginFormState extends State<LoginForm> {
               const Text(
                 'Ingat saya',
                 style: TextStyle(fontSize: 13, color: AppColors.textGrey),
+              ),
+              const Spacer(),
+              InkWell(
+                onTap: widget.onForgotPassword,
+                borderRadius: BorderRadius.circular(4),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    'Lupa Kata Sandi?',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

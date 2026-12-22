@@ -40,4 +40,16 @@ class AuthUser {
           : null,
     );
   }
+
+  AuthUser copyWith({SiswaProfileModel? siswa}) {
+    return AuthUser(
+      id: id,
+      name: name,
+      username: username,
+      status: status,
+      email: email,
+      siswa: siswa ?? this.siswa,
+      penempatan: penempatan,
+    );
+  }
 }

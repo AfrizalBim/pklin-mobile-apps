@@ -4,11 +4,21 @@ import '../../../../core/constants/app_colors.dart';
 import '../../data/models/student_model.dart';
 
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key, required this.student});
+  const ProfileCard({
+    super.key,
+    required this.student,
+    this.onChangeFoto,
+    this.isUploadingFoto = false,
+  });
 
   final StudentModel student;
 
-  String _two(int v) => v.toString().padLeft(2, '0');
+  /// Dipanggil saat foto/badge ditekan. Null = foto tidak bisa diganti.
+  final VoidCallback? onChangeFoto;
+
+  /// True = tampilkan loading di atas foto.
+  final bool isUploadingFoto;
+  String _two(int? v) => v == null ? '-' : v.toString().padLeft(2, '0');
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +42,11 @@ class ProfileCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _Avatar(fotoUrl: student.fotoUrl),
+          _Avatar(
+            fotoUrl: student.fotoUrl,
+            onTap: onChangeFoto,
+            isLoading: isUploadingFoto,
+          ),
           const SizedBox(height: 14),
           Text(
             student.name,
@@ -142,14 +156,21 @@ class ProfileCard extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({this.fotoUrl});
+  const _Avatar({this.fotoUrl, this.onTap, this.isLoading = false});
 
   final String? fotoUrl;
+  final VoidCallback? onTap;
+  final bool isLoading;
 
+  /// Foto awal sebelum siswa mengunggah sendiri.
   Widget _placeholder() => Container(
-    color: const Color(0xFFDDE5F5),
-    child: const Icon(Icons.person_rounded, size: 56, color: Color(0xFF94A3B8)),
-  );
+        color: const Color(0xFFDDE5F5),
+        child: const Icon(
+          Icons.person_rounded,
+          size: 56,
+          color: Color(0xFF94A3B8),
+        ),
+      );
 
   Widget _foto() {
     final url = fotoUrl;
@@ -163,43 +184,74 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 100,
-          height: 100,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+    return Semantics(
+      button: true,
+      label: 'Ganti foto profil',
+      child: GestureDetector(
+        onTap: isLoading ? null : onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: _foto(),
-          ),
-        ),
-        Positioned(
-          right: -4,
-          bottom: -4,
-          child: Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: AppColors.badge,
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: Colors.white, width: 2),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _foto(),
+                    if (isLoading)
+                      Container(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 26,
+                            height: 26,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: AppColors.badge,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: const Icon(
+                  Icons.camera_alt_rounded,
+                  size: 11,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

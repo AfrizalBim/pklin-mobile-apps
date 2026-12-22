@@ -5,14 +5,21 @@ class PresensiModel {
     required this.tanggal,
     required this.jam,
     required this.status,
-    this.fotoPath,
+    this.fotoUrl,
   });
 
-  /// Tanggal presensi (dipakai untuk filter per bulan)
+  factory PresensiModel.fromJson(Map<String, dynamic> json) {
+    final jam = json['jam'] as String?;
+    return PresensiModel(
+      tanggal: DateTime.parse(json['tanggal'] as String),
+      jam: jam == null ? '-' : '$jam WIB',
+      status: StatusPresensi.values.byName(json['status'] as String),
+      fotoUrl: json['foto_url'] as String?,
+    );
+  }
+
   final DateTime tanggal;
   final String jam;
   final StatusPresensi status;
-
-  /// Foto bukti presensi (nanti dari API). Null = tampil ikon placeholder.
-  final String? fotoPath;
+  final String? fotoUrl;
 }

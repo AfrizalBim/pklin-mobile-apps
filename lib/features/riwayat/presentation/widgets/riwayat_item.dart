@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/enums/status_presensi.dart';
 import '../../data/models/presensi_model.dart';
@@ -12,13 +13,24 @@ class RiwayatItem extends StatelessWidget {
   Color get _statusColor {
     switch (data.status) {
       case StatusPresensi.hadir:
-        return AppColors.cameraButton; // abu kebiruan seperti desain
+        return AppColors.hadir; // abu kebiruan seperti desain
       case StatusPresensi.izin:
-        return const Color(0xFFD97706);
+        return AppColors.izin;
       case StatusPresensi.sakit:
-        return const Color(0xFFDC2626);
+        return AppColors.sakit;
+      case StatusPresensi.alpha:
+        return AppColors.alpha;
     }
   }
+
+  Widget _placeholder() => Container(
+    color: const Color(0xFFF0F1F3),
+    child: const Icon(
+      Icons.image_rounded,
+      size: 28,
+      color: AppColors.cameraButton,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,17 +50,18 @@ class RiwayatItem extends StatelessWidget {
       child: Row(
         children: [
           // Foto bukti presensi (placeholder dulu)
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0F1F3),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.image_rounded,
-              size: 28,
-              color: AppColors.cameraButton,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: data.fotoUrl == null
+                  ? _placeholder()
+                  : Image.network(
+                      data.fotoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _placeholder(),
+                    ),
             ),
           ),
           const SizedBox(width: 16),

@@ -10,7 +10,7 @@ class RiwayatSummaryCard extends StatelessWidget {
     required this.onBulanTap,
   });
 
-  final int totalHadir;
+  final int? totalHadir;
 
   /// Contoh: "Desember 2026"
   final String bulan;
@@ -54,7 +54,7 @@ class RiwayatSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '$totalHadir Hari',
+                        '${totalHadir ?? '-'} Hari',
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,

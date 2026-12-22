@@ -22,4 +22,14 @@ class SiswaProfileModel {
       fotoUrl: json['foto_url'] as String?,
     );
   }
+
+  SiswaProfileModel copyWith({String? fotoUrl}) {
+    return SiswaProfileModel(
+      id: id,
+      nis: nis,
+      nama: nama,
+      kelas: kelas,
+      fotoUrl: fotoUrl ?? this.fotoUrl,
+    );
+  }
 }

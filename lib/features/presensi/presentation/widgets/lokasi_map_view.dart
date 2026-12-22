@@ -10,11 +10,8 @@ class LokasiMapView extends StatelessWidget {
 
   final LokasiPresensi lokasi;
 
-  // TODO: ganti dengan applicationId final saat sudah ditentukan.
   static const _userAgentPackageName = 'com.example.test_flutter';
 
-  // TODO: server tile publik OpenStreetMap hanya untuk pemakaian ringan.
-  // Untuk produksi, pakai penyedia tile sendiri dan ganti URL ini.
   static const _tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   @override
@@ -67,10 +64,8 @@ class LokasiMapView extends StatelessWidget {
             ],
           ),
           // Atribusi wajib untuk data OpenStreetMap.
-          const RichAttributionWidget(
-            attributions: [
-              TextSourceAttribution('OpenStreetMap contributors'),
-            ],
+          SimpleAttributionLayer(
+            builder: (context) => const Text('© OpenStreetMap contributors'),
           ),
         ],
       ),

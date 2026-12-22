@@ -22,7 +22,6 @@ class ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final jurusan = student.jurusan;
     final jamKerja = student.jamKerja;
     final toleransi = jamKerja?.toleransiMenit;
 
@@ -90,18 +89,11 @@ class ProfileCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'ID: ${student.studentId}',
+                'NIS: ${student.studentId}',
                 style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
               ),
             ],
           ),
-          if (jurusan != null && jurusan.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              jurusan,
-              style: const TextStyle(fontSize: 14, color: AppColors.textGrey),
-            ),
-          ],
           const SizedBox(height: 20),
           const Divider(height: 1, color: AppColors.divider),
           const SizedBox(height: 16),
@@ -164,13 +156,9 @@ class _Avatar extends StatelessWidget {
 
   /// Foto awal sebelum siswa mengunggah sendiri.
   Widget _placeholder() => Container(
-        color: const Color(0xFFDDE5F5),
-        child: const Icon(
-          Icons.person_rounded,
-          size: 56,
-          color: Color(0xFF94A3B8),
-        ),
-      );
+    color: const Color(0xFFDDE5F5),
+    child: const Icon(Icons.person_rounded, size: 56, color: Color(0xFF94A3B8)),
+  );
 
   Widget _foto() {
     final url = fotoUrl;

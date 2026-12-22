@@ -25,9 +25,8 @@ class LoginPage extends StatelessWidget {
   void _onContactAdmin(BuildContext context) =>
       _showMessage(context, 'Kontak admin sekolah belum tersedia');
 
-  // TODO: sambungkan ke halaman in-app atau URL saat kontennya tersedia.
-  void _onFooterTap(BuildContext context, String label) =>
-      _showMessage(context, '$label belum tersedia');
+  void _onFooterTap(BuildContext context, String label) => ' ';
+  // _showMessage(context, '$label belum tersedia');
 
   @override
   Widget build(BuildContext context) {

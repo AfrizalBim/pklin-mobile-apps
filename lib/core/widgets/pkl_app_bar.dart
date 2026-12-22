@@ -2,7 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 
 class PklAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const PklAppBar({super.key, this.showBack = false, this.showMenu = true});
+   const PklAppBar({
+    super.key,
+    this.showBack = false,
+    this.showMenu = true,
+    this.title,
+  });
+
+  final String? title;
 
   /// true = tampilkan tombol panah kembali di kiri
   final bool showBack;
@@ -27,6 +34,18 @@ class PklAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: () => Navigator.of(context).maybePop(),
             )
           : null,
+      centerTitle: false,
+      titleSpacing: 0,
+      title: title == null
+          ? null
+          : Text(
+              title!,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
+              ),
+            ),
       actions: showMenu
           ? [
               Builder(

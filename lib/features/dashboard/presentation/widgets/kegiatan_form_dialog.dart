@@ -127,7 +127,7 @@ class _KegiatanFormDialogState extends State<_KegiatanFormDialog> {
               TextFormField(
                 controller: _namaController,
                 minLines: 3,
-                maxLines: 4,
+                maxLines: 1000,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: _fieldDecoration('Contoh: Instalasi kabel LAN'),
                 validator: (v) => (v == null || v.trim().isEmpty)

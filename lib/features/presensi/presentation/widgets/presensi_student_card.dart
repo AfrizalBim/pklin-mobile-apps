@@ -9,7 +9,6 @@ class PresensiStudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final jurusan = student.jurusan;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
@@ -60,16 +59,6 @@ class PresensiStudentCard extends StatelessWidget {
                     color: AppColors.icon,
                   ),
                 ),
-                if (jurusan != null && jurusan.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    jurusan,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textGrey,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

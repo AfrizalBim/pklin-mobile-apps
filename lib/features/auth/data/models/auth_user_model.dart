@@ -1,4 +1,3 @@
-import 'penempatan_model.dart';
 import 'siswa_profile_model.dart';
 
 class AuthUser {
@@ -9,7 +8,6 @@ class AuthUser {
     required this.status,
     this.email,
     this.siswa,
-    this.penempatan,
   });
 
   final int id;
@@ -19,12 +17,8 @@ class AuthUser {
   final String? email;
   final SiswaProfileModel? siswa;
 
-  /// Null jika siswa belum punya penempatan aktif.
-  final PenempatanModel? penempatan;
-
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     final siswa = json['siswa'];
-    final penempatan = json['penempatan'];
 
     return AuthUser(
       id: (json['id'] as num).toInt(),
@@ -34,9 +28,6 @@ class AuthUser {
       email: json['email'] as String?,
       siswa: siswa is Map<String, dynamic>
           ? SiswaProfileModel.fromJson(siswa)
-          : null,
-      penempatan: penempatan is Map<String, dynamic>
-          ? PenempatanModel.fromJson(penempatan)
           : null,
     );
   }
@@ -49,7 +40,6 @@ class AuthUser {
       status: status,
       email: email,
       siswa: siswa ?? this.siswa,
-      penempatan: penempatan,
     );
   }
 }

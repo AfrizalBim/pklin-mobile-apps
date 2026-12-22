@@ -3,21 +3,25 @@ import '../../../../core/constants/app_colors.dart';
 import '../../data/models/kegiatan_model.dart';
 
 class KegiatanSection extends StatelessWidget {
-  const KegiatanSection({
+    const KegiatanSection({
     super.key,
     required this.items,
     required this.onCatat,
     required this.onItemTap,
+    required this.onLihatSemua,
   });
 
-  final List<KegiatanModel> items;
+  /// Null = belum dimuat.
+  final List<KegiatanModel>? items;
   final VoidCallback onCatat;
+  final VoidCallback onLihatSemua;
 
   /// Dipanggil dengan index item yang diketuk.
   final ValueChanged<int> onItemTap;
 
   @override
   Widget build(BuildContext context) {
+    final data = items;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,7 +80,12 @@ class KegiatanSection extends StatelessWidget {
                   jam: 'JAM',
                   isHeader: true,
                 ),
-                if (items.isEmpty)
+                                if (data == null)
+                  const SizedBox(
+                    height: 120,
+                    child: Center(child: Text('-')),
+                  )
+                else if (data.isEmpty)
                   const SizedBox(
                     height: 120,
                     child: Center(
@@ -87,18 +96,18 @@ class KegiatanSection extends StatelessWidget {
                     ),
                   )
                 else
-                  for (var i = 0; i < items.length; i++)
+                  for (var i = 0; i < data.length; i++)
                     _TableRow(
-                      nama: items[i].nama,
-                      tanggal: items[i].tanggal,
-                      jam: items[i].jam,
+                      nama: data[i].nama,
+                      tanggal: data[i].tanggal,
+                      jam: data[i].jam,
                       onTap: () => onItemTap(i),
                     ),
               ],
             ),
           ),
         ),
-        if (items.isNotEmpty) ...[
+        if (data != null && data.isNotEmpty) ...[
           const SizedBox(height: 10),
           const Padding(
             padding: EdgeInsets.only(left: 4),
@@ -108,6 +117,16 @@ class KegiatanSection extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton(
+            onPressed: onLihatSemua,
+            child: const Text(
+              'Lihat Semua Kegiatan',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
       ],
     );
   }

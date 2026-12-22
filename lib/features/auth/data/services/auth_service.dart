@@ -24,7 +24,7 @@ class AuthService {
     final json = await _api.post('/login', body: {
       'username': username.trim(),
       'password': password,
-      'device_name': 'mobile', // TODO: ganti nama perangkat asli (opsional)
+      'device_name': 'mobile',
     });
 
     try {
@@ -75,7 +75,7 @@ class AuthService {
     try {
       await _api.post('/logout', tokenOverride: token);
     } on ApiException catch (_) {
-      // TODO: coba ulang nanti jika gagal (token masih aktif di server).
+      // Diabaikan: sesi lokal sudah dihapus. Token di server tetap aktif.
     }
   }
 }

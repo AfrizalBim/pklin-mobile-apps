@@ -10,7 +10,6 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../shared/enums/status_presensi.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../data/services/presensi_service.dart';
-import '../../../dashboard/data/dummy/dummy_dashboard_data.dart';
 import '../../data/models/lokasi_presensi_model.dart';
 import '../../data/models/surat_izin_model.dart';
 import '../widgets/presensi_location_card.dart';
@@ -128,8 +127,7 @@ class _PresensiPageState extends State<PresensiPage> {
   @override
   Widget build(BuildContext context) {
     final surat = widget.surat;
-    final user = AuthSession.instance.user;
-    final student = user == null ? dummyStudent : StudentModel.fromAuthUser(user);
+    final student = StudentModel.fromAuthUser(AuthSession.instance.user);
 
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,

@@ -16,6 +16,4 @@ class SuratIzin {
     if (ukuranBytes < 1024 * 1024) return '${(ukuranBytes / 1024).ceil()} KB';
     return '${(ukuranBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
-
-  // TODO: tambahkan upload ke API saat endpoint surat izin sudah ditentukan.
 }

@@ -46,8 +46,6 @@ class SuratIzinService {
       throw const SuratIzinException('Ukuran file maksimal 5 MB.');
     }
 
-    // TODO: setelah surat terkirim, bersihkan file sementara dengan
-    // FilePicker.clearTemporaryFiles().
     return SuratIzin(path: path, nama: file.name, ukuranBytes: ukuran);
   }
 }

@@ -7,10 +7,15 @@ class DashboardBottomBar extends StatelessWidget {
     required this.onRiwayat,
     required this.onCamera,
     required this.onBantuan,
+    this.cameraAktif = true,
   });
 
   final VoidCallback onRiwayat;
   final VoidCallback onCamera;
+
+  /// False = tombol abu-abu (presensi ditutup). Ketukan tetap diteruskan ke
+  /// [onCamera] agar alasannya bisa ditampilkan.
+  final bool cameraAktif;
   final VoidCallback onBantuan;
 
   @override
@@ -78,8 +83,10 @@ class DashboardBottomBar extends StatelessWidget {
                       ],
                     ),
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: AppColors.cameraButton,
+                      decoration: BoxDecoration(
+                        color: cameraAktif
+                            ? AppColors.cameraButton
+                            : AppColors.textGrey,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(

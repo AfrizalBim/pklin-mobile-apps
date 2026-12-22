@@ -43,6 +43,31 @@ class ApiClient {
     });
   }
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    required Map<String, dynamic> body,
+  }) {
+    return _guard(() async {
+      final response = await _client
+          .put(
+            _uri(path),
+            headers: _headers(null, json: true),
+            body: jsonEncode(body),
+          )
+          .timeout(ApiConfig.timeout);
+      return _parse(response);
+    });
+  }
+
+  Future<Map<String, dynamic>> delete(String path) {
+    return _guard(() async {
+      final response = await _client
+          .delete(_uri(path), headers: _headers(null))
+          .timeout(ApiConfig.timeout);
+      return _parse(response);
+    });
+  }
+
   /// Kirim form + berkas. [files] berisi nama field → path berkas lokal.
   Future<Map<String, dynamic>> postMultipart(
     String path, {

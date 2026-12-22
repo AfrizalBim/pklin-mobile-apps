@@ -61,14 +61,13 @@ class LokasiService {
       throw const LokasiException(LokasiError.gagal);
     }
 
-    // Hanya terdeteksi di Android. TODO: validasi ulang juga di backend.
+
     if (posisi.isMocked) throw const LokasiException(LokasiError.lokasiPalsu);
 
     return LokasiPresensi(
       latitude: posisi.latitude,
       longitude: posisi.longitude,
       akurasiMeter: posisi.accuracy,
-      diambilPada: posisi.timestamp,
     );
   }
 

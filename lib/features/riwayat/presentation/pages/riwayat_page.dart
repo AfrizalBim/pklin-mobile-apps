@@ -77,7 +77,7 @@ class _RiwayatPageState extends State<RiwayatPage> {
 
     return Scaffold(
       backgroundColor: AppColors.dashboardBg,
-      appBar: const PklAppBar(showBack: true),
+      appBar: const PklAppBar(showBack: true, title: 'Riwayat Presensi'),
       endDrawer: const AppEndDrawer(),
       body: RefreshIndicator(
         onRefresh: _muat,

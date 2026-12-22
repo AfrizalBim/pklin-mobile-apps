@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:camera/camera.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/pkl_app_bar.dart';
@@ -11,7 +12,10 @@ import '../widgets/lokasi_gagal_dialog.dart';
 import 'presensi_page.dart';
 
 class PresensiKameraPage extends StatefulWidget {
-  const PresensiKameraPage({super.key});
+  const PresensiKameraPage({super.key, this.bolehIzin = true});
+
+  /// False saat presensi pulang: tombol surat izin disembunyikan.
+  final bool bolehIzin;
 
   @override
   State<PresensiKameraPage> createState() => _PresensiKameraPageState();
@@ -29,6 +33,8 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
   bool _mencariLokasi = false;
   bool _memilihSurat = false;
   String? _pesanError;
+  bool _izinDitolak = false;
+  bool _menungguPengaturan = false; // pengguna sedang di Pengaturan
 
   @override
   void initState() {
@@ -55,10 +61,13 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
         _loading = true;
       });
       controller.dispose();
-    } else if (state == AppLifecycleState.resumed &&
-        _controller == null &&
-        _pesanError == null) {
-      _inisialisasi();
+    } else if (state == AppLifecycleState.resumed && _controller == null) {
+      if (_menungguPengaturan) {
+        _menungguPengaturan = false;
+        _coba();
+      } else if (_pesanError == null) {
+        _inisialisasi();
+      }
     }
   }
 
@@ -92,23 +101,25 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
         _pesanError = null;
       });
     } on CameraException catch (e) {
-      // TODO: jika izin ditolak permanen, arahkan pengguna ke pengaturan aplikasi.
+      final ditolak = e.code.startsWith('CameraAccess');
       _tampilkanError(
-        e.code.startsWith('CameraAccess')
-            ? 'Izin kamera belum diberikan. Aktifkan izin kamera di pengaturan.'
+        ditolak
+            ? 'Izin kamera belum diberikan. Aktifkan izin kamera di Pengaturan.'
             : 'Kamera tidak dapat dibuka.',
+        izinDitolak: ditolak,
       );
     } finally {
       _sibuk = false;
     }
   }
 
-  void _tampilkanError(String pesan) {
+  void _tampilkanError(String pesan, {bool izinDitolak = false}) {
     if (!mounted) return;
     setState(() {
       _controller = null;
       _loading = false;
       _pesanError = pesan;
+      _izinDitolak = izinDitolak;
     });
   }
 
@@ -116,8 +127,18 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
     setState(() {
       _loading = true;
       _pesanError = null;
+      _izinDitolak = false;
     });
     _inisialisasi();
+  }
+
+  /// Membuka halaman pengaturan aplikasi ini (dipakai juga untuk izin kamera).
+  Future<void> _bukaPengaturan() async {
+    _menungguPengaturan = true;
+    final terbuka = await Geolocator.openAppSettings();
+    if (terbuka || !mounted) return;
+    _menungguPengaturan = false;
+    _tampilkanSnackBar('Pengaturan tidak dapat dibuka. Buka secara manual.');
   }
 
   /// Mengambil lokasi GPS. Jika gagal, tampilkan dialog dan ulangi bila
@@ -247,6 +268,8 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
                                 loading: _loading,
                                 pesan: _pesanError,
                                 onCoba: _coba,
+                                onBukaPengaturan:
+                                    _izinDitolak ? _bukaPengaturan : null,
                               ),
                         if (_mencariLokasi) const _LokasiOverlay(),
                       ],
@@ -259,12 +282,14 @@ class _PresensiKameraPageState extends State<PresensiKameraPage>
                 mengambil: _mengambil,
                 onTap: siap && !sibuk ? _ambilFoto : null,
               ),
-              const SizedBox(height: 16),
-              // Tetap aktif walau kamera bermasalah (izin ditolak, dsb.).
-              _SuratIzinButton(
-                loading: _memilihSurat,
-                onTap: sibuk ? null : _lampirkanSurat,
-              ),
+              if (widget.bolehIzin) ...[
+                const SizedBox(height: 16),
+                // Tetap aktif walau kamera bermasalah (izin ditolak, dsb.).
+                _SuratIzinButton(
+                  loading: _memilihSurat,
+                  onTap: sibuk ? null : _lampirkanSurat,
+                ),
+              ],
             ],
           ),
         ),
@@ -298,11 +323,15 @@ class _PreviewPlaceholder extends StatelessWidget {
     required this.loading,
     required this.pesan,
     required this.onCoba,
+    this.onBukaPengaturan,
   });
 
   final bool loading;
   final String? pesan;
   final VoidCallback onCoba;
+
+  /// Null = tombol pengaturan tidak ditampilkan.
+  final VoidCallback? onBukaPengaturan;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +359,15 @@ class _PreviewPlaceholder extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (onBukaPengaturan != null)
+                    FilledButton(
+                      onPressed: onBukaPengaturan,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Buka Pengaturan'),
+                    ),
                   TextButton(
                     onPressed: onCoba,
                     child: const Text(

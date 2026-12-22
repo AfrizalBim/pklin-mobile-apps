@@ -32,4 +32,14 @@ class SiswaProfileModel {
       fotoUrl: fotoUrl ?? this.fotoUrl,
     );
   }
+    /// Salinan dengan foto baru; [url] null = foto dihapus.
+  SiswaProfileModel withFoto(String? url) {
+    return SiswaProfileModel(
+      id: id,
+      nis: nis,
+      nama: nama,
+      kelas: kelas,
+      fotoUrl: url,
+    );
+  }
 }

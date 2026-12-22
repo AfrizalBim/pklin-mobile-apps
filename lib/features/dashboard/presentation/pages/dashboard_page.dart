@@ -20,6 +20,7 @@ import '../widgets/dashboard_bottom_bar.dart';
 import '../widgets/kegiatan_actions.dart';
 import '../widgets/kegiatan_section.dart';
 import '../widgets/profile_card.dart';
+import '../widgets/foto_profil_sheet.dart';
 import 'kegiatan_page.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -152,6 +153,37 @@ class _DashboardPageState extends State<DashboardPage> with RouteAware {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+    /// Foto ditekan: tampilkan preview + pilihan Ganti / Hapus.
+  Future<void> _bukaMenuFoto() async {
+    if (_uploadingFoto) return;
+
+    final aksi = await showFotoProfilSheet(context, fotoUrl: _student.fotoUrl);
+    if (aksi == null || !mounted) return;
+
+    switch (aksi) {
+      case FotoProfilAksi.ganti:
+        await _gantiFoto();
+      case FotoProfilAksi.hapus:
+        if (await konfirmasiHapusFoto(context)) await _hapusFoto();
+    }
+  }
+
+  Future<void> _hapusFoto() async {
+    if (!mounted) return;
+    setState(() => _uploadingFoto = true);
+
+    try {
+      await _profileService.hapusFoto(); // sesi sudah diperbarui di service
+      if (!mounted) return;
+      setState(() => _uploadingFoto = false);
+      _showInfo('Foto profil dihapus');
+    } on ApiException catch (e) {
+      if (!mounted) return; 
+      setState(() => _uploadingFoto = false);
+      await _tanganiError(e);
+    }
+  }
+
   Future<void> _gantiFoto() async {
     if (_uploadingFoto) return;
 
@@ -195,7 +227,7 @@ class _DashboardPageState extends State<DashboardPage> with RouteAware {
               ProfileCard(
                 student: _student,
                 isUploadingFoto: _uploadingFoto,
-                onChangeFoto: _gantiFoto,
+                onChangeFoto: _bukaMenuFoto,
               ),
               const SizedBox(height: 28),
               KegiatanSection(

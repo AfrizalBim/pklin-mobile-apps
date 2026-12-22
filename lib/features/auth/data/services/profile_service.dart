@@ -68,6 +68,17 @@ class ProfileService {
     return url;
   }
 
+    /// Hapus foto profil di server; tampilan kembali ke placeholder.
+  Future<void> hapusFoto() async {
+    await _api.delete('/profile/foto');
+
+    final user = _session.user;
+    final siswa = user?.siswa;
+    if (user != null && siswa != null) {
+      _session.setUser(user.copyWith(siswa: siswa.withFoto(null)));
+    }
+  }
+
   /// Hapus salinan sementara dari pemilih file.
   Future<void> bersihkanSementara() async {
     try {
